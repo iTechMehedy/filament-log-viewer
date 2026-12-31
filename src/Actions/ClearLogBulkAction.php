@@ -20,7 +20,7 @@ class ClearLogBulkAction
             ->label(
                 __('filament-log-viewer::log.table.actions.clear.bulk.label'),
             )
-            ->visible($driver === 'single' || Config::boolean('filament-log-viewer.clearable'))
+            ->visible(static fn (): bool => ! FilamentLogViewerPlugin::get()->isReadOnly() && ($driver === 'single' || Config::boolean('filament-log-viewer.clearable')))
             ->color('warning')
             ->icon(Heroicon::ArchiveBoxXMark)
             ->requiresConfirmation()
@@ -40,6 +40,10 @@ class ClearLogBulkAction
     /** @param Collection<int, LogRow> $records */
     private static function getAction(Collection $records): void
     {
+        if (FilamentLogViewerPlugin::get()->isReadOnly()) {
+            return;
+        }
+
         $records->each(self::clear(...));
     }
 

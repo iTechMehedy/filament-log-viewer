@@ -25,7 +25,7 @@ class ClearLogAction
         $action = Action::make('clear-logs')
             ->hiddenLabel()
             ->button()
-            ->visible($driver === 'single' || Config::boolean('filament-log-viewer.clearable'))
+            ->visible(static fn (): bool => ! FilamentLogViewerPlugin::get()->isReadOnly() && ($driver === 'single' || Config::boolean('filament-log-viewer.clearable')))
             ->label(__('filament-log-viewer::log.table.actions.clear.label'))
             ->modalHeading(self::getTitle(...))
             ->color('warning')
@@ -61,6 +61,12 @@ class ClearLogAction
         Action $action,
         ViewLog | ListLogs $livewire,
     ): void {
+        if (FilamentLogViewerPlugin::get()->isReadOnly()) {
+            $action->failure();
+
+            return;
+        }
+
         try {
             $date = self::resolveLogDate($action, $livewire);
 

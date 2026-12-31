@@ -13,6 +13,7 @@ class DeleteBulkAction
     public static function make(): FilamentDeleteBulkAction
     {
         return FilamentDeleteBulkAction::make()
+            ->hidden(static fn (): bool => FilamentLogViewerPlugin::get()->isReadOnly())
             ->modalHeading(
                 __('filament-log-viewer::log.table.actions.delete.bulk.label'),
             )
@@ -21,6 +22,12 @@ class DeleteBulkAction
 
     private static function getAction(FilamentDeleteBulkAction $action): void
     {
+        if (FilamentLogViewerPlugin::get()->isReadOnly()) {
+            $action->failure();
+
+            return;
+        }
+
         $action->process(self::processing(...));
 
         $action->success();

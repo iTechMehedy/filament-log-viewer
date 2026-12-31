@@ -35,6 +35,8 @@ class FilamentLogViewerPlugin implements Plugin
 
     protected bool | Closure $authorizeUsing = true;
 
+    protected bool | Closure $readOnly = false;
+
     /** @var class-string<Page> */
     protected string $viewLog = ViewLog::class;
 
@@ -115,6 +117,18 @@ class FilamentLogViewerPlugin implements Plugin
     public function isAuthorized(): bool
     {
         return $this->evaluate($this->authorizeUsing) === true;
+    }
+
+    public function readOnly(bool | Closure $readOnly = true): static
+    {
+        $this->readOnly = $readOnly;
+
+        return $this;
+    }
+
+    public function isReadOnly(): bool
+    {
+        return $this->evaluate($this->readOnly) === true;
     }
 
     /** @param class-string<Page> $listLogs */

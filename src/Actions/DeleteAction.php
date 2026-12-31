@@ -23,7 +23,7 @@ class DeleteAction
         $action = FilamentDeleteAction::make()
             ->hiddenLabel()
             ->button()
-            ->hidden(false)
+            ->hidden(static fn (): bool => FilamentLogViewerPlugin::get()->isReadOnly())
             ->label(__('filament-log-viewer::log.table.actions.delete.label'))
             ->modalHeading(self::getTitle(...))
             ->color('danger')
@@ -40,8 +40,7 @@ class DeleteAction
             ->successRedirectUrl(ListLogs::getUrl());
 
         if ($withTooltip) {
-            $action->tooltip(self::getTitle(...))
-                ->hidden(false);
+            $action->tooltip(self::getTitle(...));
         }
 
         return $action;
@@ -62,6 +61,12 @@ class DeleteAction
         FilamentDeleteAction $action,
         ViewLog | ListLogs $livewire,
     ): void {
+        if (FilamentLogViewerPlugin::get()->isReadOnly()) {
+            $action->failure();
+
+            return;
+        }
+
         try {
             FilamentLogViewerPlugin::get()->deleteLog(
                 self::resolveLogDate($action, $livewire),
